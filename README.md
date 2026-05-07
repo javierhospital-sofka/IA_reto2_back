@@ -15,7 +15,7 @@ Arquitectura **hexagonal por servicio**: `domain → application → infrastruct
 npm install
 npm run dev:core        # core-retail-service
 npm run dev:inventory   # inventory-service
-npm test                # 48 specs (unit + integration)
+npm test                # 49 specs (unit + integration)
 npm run typecheck       # tsc --noEmit
 npm run build           # tsc -p tsconfig.json
 ```
@@ -147,7 +147,7 @@ Movimientos se procesan **cronológicamente** filtrando `estado !== 'anulado'`.
 | HTTP | Supertest + JWT real | `tests/integration/inventoryEndpoints.test.ts` |
 
 ```bash
-npm test                       # 48/48 specs
+npm test                       # 49/49 specs
 npx vitest run --coverage      # opcional
 ```
 
