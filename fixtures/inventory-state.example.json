@@ -1,0 +1,89 @@
+{
+  "data": {
+    "inventory": {
+      "inventoryId": "inv_2c1d9f3a",
+      "storeId": "store-bog-001",
+      "estadoInventario": "optimized",
+      "version": 4,
+      "fechaUltimaActualizacion": "2026-05-06T14:32:00.000Z"
+    },
+    "products": [
+      {
+        "productId": "prd-cafe-001",
+        "nombre": "Café Arábica Premium",
+        "categoria": "bebidas",
+        "providerId": "prv-andina-002",
+        "stockInicial": 50,
+        "stockDisponible": 5,
+        "stockReservado": 0,
+        "stockProyectado": -4,
+        "stockMinimo": 10,
+        "stockMaximo": 60,
+        "leadTimeReposicion": 3,
+        "estadoValidacion": "complete",
+        "alertas": ["Bajo stock"]
+      },
+      {
+        "productId": "prd-galletas-002",
+        "nombre": "Galletas integrales",
+        "categoria": "snacks",
+        "providerId": null,
+        "stockInicial": null,
+        "stockDisponible": null,
+        "stockReservado": 0,
+        "stockProyectado": null,
+        "stockMinimo": 10,
+        "stockMaximo": 30,
+        "leadTimeReposicion": 3,
+        "estadoValidacion": "incomplete",
+        "alertas": ["Producto incompleto: falta stock inicial"]
+      }
+    ],
+    "movements": [
+      {
+        "movementId": "mov_a1",
+        "productId": "prd-cafe-001",
+        "tipoMovimiento": "salida",
+        "fechaMovimiento": "2026-05-06T11:00:00.000Z",
+        "cantidad": 45,
+        "origen": "store-bog-001",
+        "destino": "customer",
+        "estado": "registrado",
+        "version": 1
+      }
+    ],
+    "alerts": [
+      {
+        "alertId": "alrt_x1",
+        "productId": "prd-cafe-001",
+        "tipo": "LOW_STOCK",
+        "severidad": "critical",
+        "mensaje": "Stock disponible por debajo del punto de reorden."
+      },
+      {
+        "alertId": "alrt_x2",
+        "productId": "prd-galletas-002",
+        "tipo": "INCOMPLETE_PRODUCT",
+        "severidad": "warning",
+        "mensaje": "Producto con datos incompletos; se excluye de calculos criticos."
+      }
+    ],
+    "suggestions": [
+      {
+        "suggestionId": "sug_y1",
+        "productId": "prd-cafe-001",
+        "cantidadSugerida": 55,
+        "puntoReorden": 19,
+        "loteEconomico": 55,
+        "razon": "Reposicion sugerida por bajo stock."
+      }
+    ],
+    "summary": {
+      "inventoryId": "inv_2c1d9f3a",
+      "stockTotal": 5,
+      "totalProductos": 2,
+      "totalAlertas": 2,
+      "totalSugerencias": 1
+    }
+  }
+}

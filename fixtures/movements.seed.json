@@ -1,0 +1,26 @@
+[
+  {
+    "productId": "prd-cafe-001",
+    "tipoMovimiento": "salida",
+    "cantidad": 45,
+    "fechaMovimiento": "2026-05-06T11:00:00.000Z",
+    "origen": "store-bog-001",
+    "destino": "customer"
+  },
+  {
+    "productId": "prd-leche-003",
+    "tipoMovimiento": "entrada",
+    "cantidad": 30,
+    "fechaMovimiento": "2026-05-06T09:00:00.000Z",
+    "origen": "warehouse",
+    "destino": "store-bog-001"
+  },
+  {
+    "productId": "prd-leche-003",
+    "tipoMovimiento": "reserva",
+    "cantidad": 5,
+    "fechaMovimiento": "2026-05-06T13:00:00.000Z",
+    "origen": "store-bog-001",
+    "destino": "online-order"
+  }
+]

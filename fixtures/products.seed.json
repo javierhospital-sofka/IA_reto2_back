@@ -1,0 +1,30 @@
+{
+  "expectedVersion": 1,
+  "products": [
+    {
+      "productId": "prd-cafe-001",
+      "nombre": "Café Arábica Premium",
+      "categoria": "bebidas",
+      "providerId": "prv-andina-002",
+      "stockInicial": 50,
+      "stockMinimo": 10,
+      "stockMaximo": 60,
+      "leadTimeReposicion": 3
+    },
+    {
+      "productId": "prd-galletas-002",
+      "nombre": "Galletas integrales",
+      "categoria": "snacks"
+    },
+    {
+      "productId": "prd-leche-003",
+      "nombre": "Leche entera 1L",
+      "categoria": "lácteos",
+      "providerId": "prv-lacto-001",
+      "stockInicial": 80,
+      "stockMinimo": 20,
+      "stockMaximo": 120,
+      "leadTimeReposicion": 2
+    }
+  ]
+}
