@@ -52,7 +52,7 @@ services/<service>/src/
 npm install            # workspaces
 npm run dev:core       # core-retail-service (3002)
 npm run dev:inventory  # inventory-service (3001)
-npm test               # 48 specs (unit + integration)
+npm test               # 49 specs (unit + integration)
 npm run typecheck
 npm run build
 ```
