@@ -1,3 +1,13 @@
+/**
+ * @deprecated Legacy adapter targeting the previous domain (`Inventory` /
+ * `InventoryMovement` / `inventory_product_policies`). The tables it reads
+ * (`inventories`, `inventory_movements`) DO NOT exist in
+ * `BD_Local/supabase/migrations/0001_initial_schema.sql`. The canonical
+ * Postgres adapter is `PostgresRetailInventoryStore`. This file is retained
+ * temporarily to avoid breaking transitive imports; it is not wired into
+ * `container.ts`. Plan de borrado: `.github/specs/persistence-postgres.spec.md`.
+ */
+
 import { Pool } from "pg";
 import type { MovementStatus } from "../../../../../packages/api-contracts/src";
 import type { InventoryRepository } from "../../application/ports/InventoryRepository";

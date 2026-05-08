@@ -33,9 +33,9 @@ import {
   type RetailProductoBase
 } from "../../../domain/services/retailInventoryRecalculation";
 import type {
-  InMemoryRetailInventoryStore,
-  RetailInventoryAggregate
-} from "../../../infrastructure/repositories/InMemoryRetailInventoryStore";
+  RetailInventoryAggregate,
+  RetailInventoryStore
+} from "../../../infrastructure/repositories/RetailInventoryStore";
 
 interface Clock {
   now(): string;
@@ -80,7 +80,7 @@ function recalcInPlace(
 
 export class InventoryController {
   public constructor(
-    private readonly store: InMemoryRetailInventoryStore,
+    private readonly store: RetailInventoryStore,
     private readonly ids: IdGenerator,
     private readonly clock: Clock = realClock
   ) {}
@@ -88,7 +88,7 @@ export class InventoryController {
   public createInventory = async (request: Request, response: Response): Promise<Response> => {
     const body = createRetailInventorySchema.parse(request.body ?? {});
     const inventoryId = this.ids.next("inv");
-    const { inventory, reused } = this.store.createOrReuse({
+    const { inventory, reused } = await this.store.createOrReuse({
       storeId: body.storeId,
       idempotencyKey: body.idempotencyKey,
       inventoryId,
@@ -99,7 +99,7 @@ export class InventoryController {
   };
 
   public products = async (request: Request, response: Response): Promise<Response> => {
-    const inv = this.store.getOrFail(param(request.params.inventoryId));
+    const inv = await this.store.getOrFail(param(request.params.inventoryId));
     return paginated(response, inv.productSnapshots, inv.productSnapshots.length);
   };
 
@@ -127,7 +127,7 @@ export class InventoryController {
       ids.add(p.productId);
     }
 
-    const updated = this.store.applyMutation(
+    const updated = await this.store.applyMutation(
       inventoryId,
       body.expectedVersion,
       (current) => recalcInPlace({ ...current, productsBase }, this.ids),
@@ -140,7 +140,7 @@ export class InventoryController {
   };
 
   public movements = async (request: Request, response: Response): Promise<Response> => {
-    const inv = this.store.getOrFail(param(request.params.inventoryId));
+    const inv = await this.store.getOrFail(param(request.params.inventoryId));
     return paginated(response, inv.movements, inv.movements.length);
   };
 
@@ -160,7 +160,7 @@ export class InventoryController {
       version: 1
     };
 
-    const updated = this.store.applyMutation(
+    const updated = await this.store.applyMutation(
       inventoryId,
       body.expectedVersion,
       (current) =>
@@ -178,7 +178,7 @@ export class InventoryController {
     const inventoryId = param(request.params.inventoryId);
     const movementId = param(request.params.movementId);
 
-    const updated = this.store.applyMutation(
+    const updated = await this.store.applyMutation(
       inventoryId,
       body.expectedVersion,
       (current) => {
@@ -215,10 +215,10 @@ export class InventoryController {
   };
 
   public summary = async (request: Request, response: Response): Promise<Response> =>
-    ok(response, summaryFor(this.store.getOrFail(param(request.params.inventoryId))));
+    ok(response, summaryFor(await this.store.getOrFail(param(request.params.inventoryId))));
 
   public state = async (request: Request, response: Response): Promise<Response> => {
-    const inv = this.store.getOrFail(param(request.params.inventoryId));
+    const inv = await this.store.getOrFail(param(request.params.inventoryId));
     return ok(response, {
       inventory: publicInventory(inv),
       products: inv.productSnapshots,
@@ -234,7 +234,7 @@ export class InventoryController {
    * actividad reciente. Pensado para la pantalla "Resumen" del frontend.
    */
   public dashboard = async (_request: Request, response: Response): Promise<Response> => {
-    const inventories = this.store.list();
+    const inventories = await this.store.list();
     const inventoriesView = inventories.map((inv) => ({
       ...publicInventory(inv),
       productCount: inv.productSnapshots.length,
@@ -399,7 +399,7 @@ export class InventoryController {
 
   public optimize = async (request: Request, response: Response): Promise<Response> => {
     const inventoryId = param(request.params.inventoryId);
-    const updated = this.store.applyMutation(
+    const updated = await this.store.applyMutation(
       inventoryId,
       undefined,
       (current) => recalcInPlace({ ...current, estadoInventario: "optimized" }, this.ids),

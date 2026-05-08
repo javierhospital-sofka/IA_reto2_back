@@ -1,10 +1,13 @@
 /**
  * In-memory store for the retail inventory aggregate.
  *
- * This is the canonical store for the brief acceptance scenario. It implements:
- *  - persistent idempotency by storeId (replaces transient Maps in controllers)
- *  - optimistic locking on every mutation (compare expectedVersion)
- *  - immutable snapshots returned to callers
+ * Default canonical store for demos and tests. Implements `RetailInventoryStore`
+ * with synchronous return values; the union type `T | Promise<T>` lets callers
+ * `await` the calls regardless of the underlying adapter.
+ *
+ *  - Persistent idempotency by storeId (replaces transient Maps in controllers)
+ *  - Optimistic locking on every mutation (compare expectedVersion)
+ *  - Immutable snapshots returned to callers
  *
  * Thread-safety: Express handlers run sequentially per request in Node, so a
  * mutex is unnecessary for typical demo loads. If the load model changes,
@@ -13,66 +16,22 @@
 
 import { conflict, notFound } from "../../../../../packages/shared-kernel/src/errors/AppError";
 import type {
-  RetailMovimientoEstado,
-  RetailMovimientoTipo
-} from "../../../../../packages/api-contracts/src/retailContracts";
-import type {
-  RetailProductoBase,
-  RetailProductoSnapshot,
-  RetailMovimientoSnapshot,
-  RetailAlertaSnapshot,
-  RetailSugerenciaSnapshot
-} from "../../domain/services/retailInventoryRecalculation";
+  CreateInventoryArgs,
+  CreateInventoryResult,
+  RetailInventoryAggregate,
+  RetailInventoryStore
+} from "./RetailInventoryStore";
 
-// ── Tipos persistidos ──────────────────────────────────────────────────────
+export type {
+  CreateInventoryArgs,
+  CreateInventoryResult,
+  MovementInput,
+  MovementPatch,
+  RetailInventoryAggregate,
+  RetailInventoryStore
+} from "./RetailInventoryStore";
 
-export interface RetailInventoryAggregate {
-  inventoryId: string;
-  storeId: string;
-  estadoInventario: "active" | "optimized";
-  version: number;
-  fechaUltimaActualizacion: string;
-  productsBase: RetailProductoBase[];
-  movements: RetailMovimientoSnapshot[];
-  productSnapshots: RetailProductoSnapshot[];
-  alerts: RetailAlertaSnapshot[];
-  suggestions: RetailSugerenciaSnapshot[];
-}
-
-export interface CreateInventoryArgs {
-  storeId: string;
-  idempotencyKey?: string;
-  inventoryId: string;
-  now: string;
-}
-
-export interface CreateInventoryResult {
-  inventory: RetailInventoryAggregate;
-  reused: boolean;
-}
-
-export interface MovementInput {
-  productId: string;
-  tipoMovimiento: RetailMovimientoTipo;
-  fechaMovimiento: string;
-  cantidad: number;
-  origen?: string;
-  destino?: string;
-}
-
-export interface MovementPatch {
-  tipoMovimiento?: RetailMovimientoTipo;
-  fechaMovimiento?: string;
-  cantidad?: number;
-  origen?: string;
-  destino?: string;
-  estado?: RetailMovimientoEstado;
-  expectedVersion: number;
-}
-
-// ── Store ──────────────────────────────────────────────────────────────────
-
-export class InMemoryRetailInventoryStore {
+export class InMemoryRetailInventoryStore implements RetailInventoryStore {
   private readonly inventories = new Map<string, RetailInventoryAggregate>();
   /**
    * Idempotencia primaria: un inventario por tienda. Cualquier llamada a
