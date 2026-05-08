@@ -19,7 +19,7 @@ import type {
   RetailProductoBase
 } from "../../../domain/services/retailInventoryRecalculation";
 import type { RetailMovimientoTipo } from "../../../../../../packages/api-contracts/src/retailContracts";
-import type { InMemoryRetailInventoryStore } from "../../../infrastructure/repositories/InMemoryRetailInventoryStore";
+import type { RetailInventoryStore } from "../../../infrastructure/repositories/RetailInventoryStore";
 import type { CoreCatalogClient } from "../../../application/ports/CoreCatalogClient";
 
 interface SeedConfig {
@@ -60,7 +60,7 @@ function mulberry32(seed: number): () => number {
 
 export class DemoSeedController {
   public constructor(
-    private readonly store: InMemoryRetailInventoryStore,
+    private readonly store: RetailInventoryStore,
     private readonly catalog: CoreCatalogClient,
     private readonly ids: IdGenerator
   ) {}
@@ -103,7 +103,7 @@ export class DemoSeedController {
       const store = targetStores[storeIndex]!;
       const seedKey = `demo-${store.id}`;
 
-      const { inventory, reused } = this.store.createOrReuse({
+      const { inventory, reused } = await this.store.createOrReuse({
         storeId: store.id,
         idempotencyKey: seedKey,
         inventoryId: this.ids.next("inv"),
@@ -156,7 +156,7 @@ export class DemoSeedController {
       }
       stats.seededMovements += movements.length;
 
-      this.store.applyMutation(
+      await this.store.applyMutation(
         inventory.inventoryId,
         undefined,
         (current) => {

@@ -40,10 +40,11 @@ npm run build
 
 ## Antes de tocar código
 
-1. Leer la spec en `../.github/specs/<feature>.spec.md`.
-2. Leer este `CLAUDE.md` y [`AGENTS.md`](AGENTS.md).
-3. Identificar archivo owner: `services/<service>/src/...`.
-4. Planear tests Vitest + Supertest que cubran los criterios RI-X.
+1. Leer la spec global en `../.github/specs/<feature>.spec.md` (autoridad cross-stack).
+2. Leer la spec slice backend en [`specs/<feature>.spec.md`](specs/) — criterios sufijados `-BE`.
+3. Leer este `CLAUDE.md` y [`AGENTS.md`](AGENTS.md).
+4. Identificar archivo owner: `services/<service>/src/...`.
+5. Planear tests Vitest + Supertest que cubran los criterios `RI-X-BE`, `AT-X-BE`, `PP-X-BE`, `LR-X-BE`.
 
 ## Definition of Done
 
@@ -65,5 +66,9 @@ npm run build
 
 - [`README.md`](README.md) — arquitectura del repo
 - [`AGENTS.md`](AGENTS.md) — instrucciones agnósticas
-- `../.github/specs/retail-inventory.spec.md` — flujo principal
-- `../.github/specs/auth-bearer-token.spec.md` — auth
+- [`specs/README.md`](specs/README.md) — índice de specs slice backend
+- [`specs/retail-inventory-api.spec.md`](specs/retail-inventory-api.spec.md) — slice backend del flujo principal
+- [`specs/auth-bearer-token.spec.md`](specs/auth-bearer-token.spec.md) — slice backend de auth
+- [`specs/persistence-postgres.spec.md`](specs/persistence-postgres.spec.md) — slice backend del adapter Postgres
+- [`specs/local-docker-runtime.spec.md`](specs/local-docker-runtime.spec.md) — slice backend del runtime
+- `../.github/specs/` — specs globales / cross-stack (autoridad)
